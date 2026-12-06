@@ -1,27 +1,18 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Compass } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname,
-    );
-  }, [location.pathname]);
-
+export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
+    <div className="mx-auto flex max-w-md flex-col items-center px-6 py-28 text-center">
+      <span className="grid h-16 w-16 place-items-center rounded-2xl bg-persimmon-soft text-persimmon">
+        <Compass className="h-8 w-8" />
+      </span>
+      <h1 className="mt-6 text-3xl font-bold">Wrong turn in Seoul</h1>
+      <p className="mt-2 text-muted-foreground">We couldn't find that page. Let's get you back on the route.</p>
+      <Button asChild className="mt-6 rounded-full">
+        <Link to="/">Back to budget</Link>
+      </Button>
     </div>
   );
-};
-
-export default NotFound;
+}
