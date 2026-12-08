@@ -18,7 +18,7 @@ function Logo() {
         <Bow className="h-5 w-7 text-bow" />
       </span>
       <span className="flex items-center gap-1 font-display text-xl font-semibold tracking-tight">
-        Seoulmate
+        HelloBaoThi
         <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
       </span>
     </Link>
