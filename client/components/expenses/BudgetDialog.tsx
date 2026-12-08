@@ -12,6 +12,7 @@ export function BudgetDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<Currency>("JPY");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -20,20 +21,22 @@ export function BudgetDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     setError("");
   }, [open, budget]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const value = Number(amount);
     if (!amount || !Number.isFinite(value) || value <= 0) {
       setError("Enter a budget greater than 0");
       return;
     }
-    setBudget({ amount: value, currency });
-    onOpenChange(false);
+    setSaving(true);
+    const ok = await setBudget({ amount: value, currency });
+    setSaving(false);
+    if (ok) onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
+      <DialogContent className="rounded-3xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl">Travel budget</DialogTitle>
           <DialogDescription>Set your total budget in whichever currency you saved in.</DialogDescription>
@@ -65,7 +68,7 @@ export function BudgetDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           </div>
           <DialogFooter className="gap-2 sm:gap-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" className="rounded-full px-6">Save budget</Button>
+            <Button type="submit" disabled={saving} className="rounded-full px-6">{saving ? "Saving…" : "Save budget"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

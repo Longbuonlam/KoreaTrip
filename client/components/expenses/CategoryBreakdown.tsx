@@ -13,7 +13,7 @@ export function CategoryBreakdown() {
     .sort((a, b) => b.total - a.total);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
       <h3 className="font-display text-lg font-bold">Where it's going</h3>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">Add an expense to see your spending by category.</p>

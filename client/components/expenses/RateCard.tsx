@@ -20,9 +20,9 @@ export function RateCard() {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
       <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-        <ArrowRightLeft className="h-4 w-4 text-persimmon" /> Exchange rate
+        <ArrowRightLeft className="h-4 w-4 text-primary" /> Exchange rate
       </div>
       <p className="mt-3 font-display text-lg font-bold">
         ¥1 = ₩{krwPerJpy.toLocaleString("en-US", { maximumFractionDigits: 3 })}

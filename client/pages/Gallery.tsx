@@ -36,8 +36,9 @@ export default function Gallery() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [active, setActive] = useState<Photo | null>(null);
 
-  const remove = (photo: Photo) => {
-    deletePhoto(photo.id);
+  const remove = async (photo: Photo) => {
+    const ok = await deletePhoto(photo.id);
+    if (!ok) return;
     setActive(null);
     toast(`Removed “${photo.caption || "photo"}”`);
   };
@@ -46,11 +47,11 @@ export default function Gallery() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-persimmon"><Camera className="h-4 w-4" /> Photo gallery</p>
+          <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-primary"><Camera className="h-4 w-4" /> Photo gallery</p>
           <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Moments from Korea</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">{photos.length} photo{photos.length === 1 ? "" : "s"}. Tie a picture to an expense and the price travels with the memory.</p>
         </div>
-        <Button onClick={() => setUploadOpen(true)} className="rounded-full bg-persimmon px-5 text-persimmon-foreground shadow-soft hover:bg-persimmon/90">
+        <Button onClick={() => setUploadOpen(true)} className="rounded-full bg-primary px-5 text-primary-foreground shadow-soft hover:bg-primary/90">
           <ImagePlus className="h-4 w-4" /> Upload photo
         </Button>
       </div>
@@ -58,8 +59,8 @@ export default function Gallery() {
       <div className="mt-6"><CloudinaryStatus /></div>
 
       {photos.length === 0 ? (
-        <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 px-6 py-20 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground"><Camera className="h-7 w-7" /></span>
+        <div className="mt-8 flex flex-col items-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-20 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-3xl bg-secondary text-muted-foreground"><Camera className="h-7 w-7" /></span>
           <p className="mt-4 font-display text-xl font-bold">Your gallery is empty</p>
           <p className="mt-1 text-sm text-muted-foreground">Upload your first travel photo to start the collection.</p>
           <Button className="mt-5 rounded-full" onClick={() => setUploadOpen(true)}><ImagePlus className="h-4 w-4" /> Upload photo</Button>
@@ -70,7 +71,7 @@ export default function Gallery() {
             <figure
               key={p.id}
               style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
-              className="group mb-4 animate-fade-up break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+              className="group mb-4 animate-fade-up break-inside-avoid overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
             >
               <button type="button" onClick={() => setActive(p)} className="relative block w-full overflow-hidden bg-muted" aria-label={`Open ${p.caption || "photo"}`}>
                 <img
@@ -99,7 +100,7 @@ export default function Gallery() {
       <UploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
 
       <Dialog open={!!active} onOpenChange={(o) => !o && setActive(null)}>
-        <DialogContent className="max-w-3xl gap-0 overflow-hidden rounded-2xl p-0">
+        <DialogContent className="max-w-3xl gap-0 overflow-hidden rounded-3xl p-0">
           {active && (
             <>
               <img src={optimizeImageUrl(active.url, 1600)} alt={active.caption || "Travel photo"} className="max-h-[70vh] w-full bg-black object-contain" />

@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
-import { Images, Wallet } from "lucide-react";
+import { Heart, Images, Wallet } from "lucide-react";
+import { Bow } from "@/components/Bow";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
+import { useTrip } from "@/context/TripContext";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -12,18 +14,20 @@ const NAV = [
 function Logo() {
   return (
     <Link to="/" className="group flex items-center gap-2.5" aria-label="Seoulmate home">
-      <span className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-xl bg-primary shadow-soft transition-transform duration-300 group-hover:-rotate-6">
-        <span className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-persimmon" />
-        <span className="absolute -bottom-2 -left-2 h-6 w-6 rounded-full bg-sky-400/90" />
-        <span className="relative font-display text-sm font-extrabold text-white">서</span>
+      <span className="relative grid h-10 w-10 place-items-center rounded-2xl bg-card shadow-soft ring-2 ring-blush transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+        <Bow className="h-5 w-7 text-bow" />
       </span>
-      <span className="font-display text-xl font-bold tracking-tight">Seoulmate</span>
+      <span className="flex items-center gap-1 font-display text-xl font-semibold tracking-tight">
+        Seoulmate
+        <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
+      </span>
     </Link>
   );
 }
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const { storage } = useTrip();
   useEffect(() => window.scrollTo({ top: 0 }), [pathname]);
 
   return (
@@ -57,10 +61,16 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-border bg-card/60">
+      <footer className="border-t border-border bg-card/70">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <span className="font-display font-semibold text-foreground">Seoulmate</span>
-          <span>Rates are estimates you control. Set your own in the Budget page.</span>
+          <span className="flex items-center gap-2 font-display font-semibold text-foreground">
+            <Bow className="h-3.5 w-5 text-bow" /> Seoulmate
+          </span>
+          <span className="text-center">
+            {storage === "database"
+              ? "Synced with your database. Changes show up on every device."
+              : "Saved on this device. Connect Supabase to sync across devices."}
+          </span>
         </div>
       </footer>
 
@@ -77,7 +87,7 @@ export default function Layout() {
               className={({ isActive }) =>
                 cn(
                   "flex flex-col items-center gap-1 py-2.5 text-xs font-semibold transition-colors",
-                  isActive ? "text-persimmon" : "text-muted-foreground",
+                  isActive ? "text-primary" : "text-muted-foreground",
                 )
               }
             >

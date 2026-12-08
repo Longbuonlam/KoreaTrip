@@ -28,6 +28,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: Props) {
   const [date, setDate] = useState(today());
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<{ title?: string; amount?: string }>({});
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -40,7 +41,7 @@ export function ExpenseDialog({ open, onOpenChange, expense }: Props) {
     setNote(expense?.note ?? "");
   }, [open, expense, displayCurrency]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const value = Number(amount);
     const next: typeof errors = {};
@@ -50,14 +51,15 @@ export function ExpenseDialog({ open, onOpenChange, expense }: Props) {
     if (Object.keys(next).length) return;
 
     const payload = { title: title.trim(), category, amount: value, currency, date, note: note.trim() || undefined };
-    if (expense) updateExpense(expense.id, payload);
-    else addExpense(payload);
-    onOpenChange(false);
+    setSaving(true);
+    const ok = expense ? await updateExpense(expense.id, payload) : await addExpense(payload);
+    setSaving(false);
+    if (ok) onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-lg">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl">{expense ? "Edit expense" : "Add expense"}</DialogTitle>
           <DialogDescription>Enter the amount in the currency you actually paid with.</DialogDescription>
@@ -121,8 +123,8 @@ export function ExpenseDialog({ open, onOpenChange, expense }: Props) {
 
           <DialogFooter className="gap-2 sm:gap-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" className="rounded-full bg-persimmon px-6 text-persimmon-foreground hover:bg-persimmon/90">
-              {expense ? "Save changes" : "Add expense"}
+            <Button type="submit" disabled={saving} className="rounded-full px-6">
+              {saving ? "Saving…" : expense ? "Save changes" : "Add expense"}
             </Button>
           </DialogFooter>
         </form>

@@ -60,12 +60,16 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     setUploading(true);
     try {
       const result = await uploadPhoto(file, setProgress);
-      addPhoto({
+      const saved = await addPhoto({
         url: result.url,
         source: result.source,
         caption: caption.trim(),
         expenseId: expenseId === "none" ? undefined : expenseId,
       });
+      if (!saved) {
+        setUploading(false);
+        return;
+      }
       if (result.fellBack) toast.warning("Cloudinary upload failed, saved on this device instead", { description: result.fellBack });
       else toast.success(result.source === "cloudinary" ? "Uploaded to Cloudinary" : "Photo added (demo mode)");
       onOpenChange(false);
@@ -77,7 +81,7 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 
   return (
     <Dialog open={open} onOpenChange={(o) => !uploading && onOpenChange(o)}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl sm:max-w-lg">
+      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl">Add a photo</DialogTitle>
           <DialogDescription>
@@ -102,7 +106,7 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               {uploading && (
                 <div className="absolute inset-x-0 bottom-0 bg-black/60 p-3 text-white backdrop-blur">
                   <div className="h-1.5 overflow-hidden rounded-full bg-white/25">
-                    <div className="h-full rounded-full bg-persimmon transition-all duration-200" style={{ width: `${progress}%` }} />
+                    <div className="h-full rounded-full bg-primary transition-all duration-200" style={{ width: `${progress}%` }} />
                   </div>
                   <p className="mt-1.5 text-xs font-medium">Uploading… {progress}%</p>
                 </div>
@@ -120,10 +124,10 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               onDrop={onDrop}
               className={cn(
                 "flex w-full flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
-                dragging ? "border-persimmon bg-persimmon-soft" : "border-border bg-secondary/50 hover:border-persimmon/50 hover:bg-persimmon-soft/60",
+                dragging ? "border-primary bg-blush" : "border-border bg-secondary/50 hover:border-primary/50 hover:bg-blush/60",
               )}
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-card text-persimmon shadow-soft"><ImagePlus className="h-6 w-6" /></span>
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-card text-primary shadow-soft"><ImagePlus className="h-6 w-6" /></span>
               <span className="mt-3 font-semibold">Drop a photo or click to browse</span>
               <span className="mt-1 text-xs text-muted-foreground">JPG, PNG, WebP up to {MAX_MB} MB</span>
             </button>
@@ -152,7 +156,7 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 
         <DialogFooter className="gap-2 sm:gap-2">
           <Button type="button" variant="ghost" disabled={uploading} onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={submit} disabled={!file || uploading} className="rounded-full bg-persimmon px-6 text-persimmon-foreground hover:bg-persimmon/90">
+          <Button onClick={submit} disabled={!file || uploading} className="rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90">
             {uploading ? <><Loader2 className="h-4 w-4 animate-spin" /> Uploading</> : "Upload photo"}
           </Button>
         </DialogFooter>

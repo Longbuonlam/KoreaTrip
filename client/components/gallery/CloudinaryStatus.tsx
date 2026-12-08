@@ -8,26 +8,26 @@ export function CloudinaryStatus() {
 
   if (isCloudinaryConfigured) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-jade/20 bg-jade-soft px-4 py-3 text-sm font-medium text-jade">
+      <div className="flex items-center gap-2 rounded-xl border border-mint/20 bg-mint-soft px-4 py-3 text-sm font-medium text-mint">
         <CheckCircle2 className="h-4 w-4 shrink-0" /> Connected to Cloudinary. New uploads are stored in your media library.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-persimmon/25 bg-persimmon-soft">
+    <div className="rounded-xl border border-primary/25 bg-blush">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium"
       >
-        <FlaskConical className="h-4 w-4 shrink-0 text-persimmon" />
+        <FlaskConical className="h-4 w-4 shrink-0 text-primary" />
         <span className="flex-1">Demo mode: uploads stay on this device. Add Cloudinary credentials to go live.</span>
         <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="border-t border-persimmon/20 px-4 py-4 text-sm text-muted-foreground">
+        <div className="border-t border-primary/20 px-4 py-4 text-sm text-muted-foreground">
           <ol className="list-decimal space-y-1.5 pl-5">
             <li>In Cloudinary, open Settings → Upload and create an <strong className="text-foreground">unsigned</strong> upload preset.</li>
             <li>Copy your cloud name from the dashboard.</li>

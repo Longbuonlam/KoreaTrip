@@ -11,7 +11,7 @@ import { ExpenseDialog } from "./ExpenseDialog";
 import { cn } from "@/lib/utils";
 
 export function ExpenseList() {
-  const { expenses, deleteExpense, restoreExpense, displayCurrency, toDisplay } = useTrip();
+  const { expenses, photos, deleteExpense, restoreExpense, displayCurrency, toDisplay } = useTrip();
   const [filter, setFilter] = useState<CategoryId | "all">("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
@@ -30,10 +30,12 @@ export function ExpenseList() {
     setDialogOpen(true);
   };
 
-  const remove = (expense: Expense, index: number) => {
-    deleteExpense(expense.id);
+  const remove = async (expense: Expense, index: number) => {
+    const photoIds = photos.filter((p) => p.expenseId === expense.id).map((p) => p.id);
+    const ok = await deleteExpense(expense.id);
+    if (!ok) return;
     toast(`Deleted “${expense.title}”`, {
-      action: { label: "Undo", onClick: () => restoreExpense(expense, index) },
+      action: { label: "Undo", onClick: () => restoreExpense(expense, index, photoIds) },
     });
   };
 
@@ -46,7 +48,7 @@ export function ExpenseList() {
             Original amount on the left of each row, converted to {displayCurrency} on the right.
           </p>
         </div>
-        <Button onClick={openNew} className="rounded-full bg-persimmon px-5 text-persimmon-foreground shadow-soft hover:bg-persimmon/90">
+        <Button onClick={openNew} className="rounded-full bg-primary px-5 text-primary-foreground shadow-soft hover:bg-primary/90">
           <Plus className="h-4 w-4" /> Add expense
         </Button>
       </div>
@@ -72,8 +74,8 @@ export function ExpenseList() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground"><WalletCards className="h-7 w-7" /></span>
+        <div className="mt-5 flex flex-col items-center rounded-3xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-3xl bg-secondary text-muted-foreground"><WalletCards className="h-7 w-7" /></span>
           <p className="mt-4 font-display text-lg font-bold">{expenses.length === 0 ? "No expenses yet" : "Nothing in this category"}</p>
           <p className="mt-1 text-sm text-muted-foreground">Log your first purchase and watch the budget update.</p>
           <Button variant="outline" className="mt-5 rounded-full" onClick={openNew}><Plus className="h-4 w-4" /> Add expense</Button>
@@ -87,7 +89,7 @@ export function ExpenseList() {
               <li
                 key={e.id}
                 style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                className="group animate-fade-up rounded-2xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+                className="group animate-fade-up rounded-3xl border border-border bg-card p-4 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <div className="flex items-start gap-3 sm:items-center sm:gap-4">
                   <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", cat.chip)}>

@@ -1,5 +1,5 @@
 /** @import must precede all other statements */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
@@ -13,42 +13,42 @@
    * A different format will require also updating the theme in tailwind.config.ts.
   */
   :root {
-    --background: 40 33% 97%;
-    --foreground: 228 34% 13%;
+    --background: 335 100% 97%;
+    --foreground: 335 35% 22%;
 
     --card: 0 0% 100%;
-    --card-foreground: 228 34% 13%;
+    --card-foreground: 335 35% 22%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 228 34% 13%;
+    --popover-foreground: 335 35% 22%;
 
-    --primary: 228 52% 22%;
-    --primary-foreground: 40 33% 97%;
+    --primary: 340 75% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 38 30% 92%;
-    --secondary-foreground: 228 40% 20%;
+    --secondary: 340 100% 95%;
+    --secondary-foreground: 340 60% 35%;
 
-    --muted: 38 26% 93%;
-    --muted-foreground: 228 12% 40%;
+    --muted: 340 60% 96%;
+    --muted-foreground: 335 16% 42%;
 
-    --accent: 38 40% 93%;
-    --accent-foreground: 228 40% 20%;
+    --accent: 48 100% 90%;
+    --accent-foreground: 30 50% 25%;
 
-    --destructive: 357 72% 50%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 36 22% 86%;
-    --input: 36 22% 84%;
-    --ring: 12 86% 58%;
+    --border: 340 60% 90%;
+    --input: 340 55% 88%;
+    --ring: 340 75% 60%;
 
-    --radius: 0.875rem;
+    --radius: 1.25rem;
 
-    --persimmon: 12 86% 57%;
-    --persimmon-foreground: 0 0% 100%;
-    --persimmon-soft: 14 90% 95%;
-    --jade: 164 62% 31%;
-    --jade-soft: 160 48% 93%;
-    --shadow: 228 50% 15%;
+    --bow: 0 78% 56%;
+    --sunny: 47 100% 60%;
+    --blush: 340 100% 95%;
+    --mint: 160 55% 36%;
+    --mint-soft: 150 60% 94%;
+    --shadow: 340 60% 35%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -110,6 +110,8 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    background-image: radial-gradient(hsl(var(--primary) / 0.1) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
   }
 
   h1,

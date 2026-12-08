@@ -16,7 +16,7 @@ export function SummaryCards() {
   return (
     <>
       <div className="grid gap-4 md:grid-cols-3">
-        <article className="group rounded-2xl border border-border bg-card p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
+        <article className="group rounded-3xl border border-border bg-card p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-secondary text-primary"><PiggyBank className="h-4 w-4" /></span>
@@ -37,15 +37,15 @@ export function SummaryCards() {
           </p>
         </article>
 
-        <article className="rounded-2xl border border-border bg-card p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
+        <article className="rounded-3xl border border-border bg-card p-5 shadow-lift transition-transform duration-300 hover:-translate-y-0.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-persimmon-soft text-persimmon"><Receipt className="h-4 w-4" /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-blush text-primary"><Receipt className="h-4 w-4" /></span>
             Total spent
           </div>
           <p className="mt-4 font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">{fmt(spentDisplay)}</p>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Budget used">
             <div
-              className={cn("h-full rounded-full transition-all duration-700 ease-out", over ? "bg-destructive" : "bg-persimmon")}
+              className={cn("h-full rounded-full transition-all duration-700 ease-out", over ? "bg-destructive" : "bg-primary")}
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -56,15 +56,15 @@ export function SummaryCards() {
 
         <article
           className={cn(
-            "rounded-2xl border p-5 shadow-lift transition-all duration-300 hover:-translate-y-0.5",
-            over ? "border-destructive/30 bg-destructive/5" : "border-jade/20 bg-jade-soft",
+            "rounded-3xl border p-5 shadow-lift transition-all duration-300 hover:-translate-y-0.5",
+            over ? "border-destructive/30 bg-destructive/5" : "border-mint/20 bg-mint-soft",
           )}
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <span className={cn("grid h-8 w-8 place-items-center rounded-lg bg-card", over ? "text-destructive" : "text-jade")}><Scale className="h-4 w-4" /></span>
+            <span className={cn("grid h-8 w-8 place-items-center rounded-lg bg-card", over ? "text-destructive" : "text-mint")}><Scale className="h-4 w-4" /></span>
             Remaining balance
           </div>
-          <p className={cn("mt-4 font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl", over ? "text-destructive" : "text-jade")}>
+          <p className={cn("mt-4 font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl", over ? "text-destructive" : "text-mint")}>
             {over ? "−" : ""}{fmt(Math.abs(remainingDisplay))}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{over ? "Over budget. Time to skip a cafe or two." : "Still available to spend"}</p>

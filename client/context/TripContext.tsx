@@ -4,60 +4,48 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
+import { Bow } from "@/components/Bow";
+import { convertAmount, DEFAULT_KRW_PER_JPY, formatMoney, type Currency } from "@/lib/currency";
+import { SAMPLE_BUDGET, type Budget, type Expense, type Photo } from "@/lib/sample-data";
+import { supabase } from "@/lib/supabase";
 import {
-  convertAmount,
-  DEFAULT_KRW_PER_JPY,
-  formatMoney,
-  type Currency,
-} from "@/lib/currency";
-import {
-  SAMPLE_BUDGET,
-  SAMPLE_EXPENSES,
-  SAMPLE_PHOTOS,
-  type Budget,
-  type Expense,
-  type Photo,
-} from "@/lib/sample-data";
+  createDatabaseRepository,
+  localRepository,
+  newId,
+  type StorageKind,
+  type TripData,
+  type TripRepository,
+} from "@/lib/trip-repository";
 
-const STORAGE_KEY = "seoulmate:v1";
+const DISPLAY_CURRENCY_KEY = "seoulmate:display-currency";
+const databaseRepository = supabase ? createDatabaseRepository(supabase) : null;
+const EMPTY: TripData = { budget: SAMPLE_BUDGET, krwPerJpy: DEFAULT_KRW_PER_JPY, expenses: [], photos: [] };
 
-interface PersistedState {
-  displayCurrency: Currency;
-  budget: Budget;
-  krwPerJpy: number;
-  expenses: Expense[];
-  photos: Photo[];
-}
-
-function loadState(): PersistedState {
-  const fallback: PersistedState = {
-    displayCurrency: "JPY",
-    budget: SAMPLE_BUDGET,
-    krwPerJpy: DEFAULT_KRW_PER_JPY,
-    expenses: SAMPLE_EXPENSES,
-    photos: SAMPLE_PHOTOS,
-  };
+function readDisplayCurrency(): Currency {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    return localStorage.getItem(DISPLAY_CURRENCY_KEY) === "KRW" ? "KRW" : "JPY";
   } catch {
-    return fallback;
+    return "JPY";
   }
 }
 
-interface TripContextValue extends PersistedState {
+interface TripContextValue extends TripData {
+  storage: StorageKind;
+  displayCurrency: Currency;
   setDisplayCurrency: (c: Currency) => void;
-  setBudget: (b: Budget) => void;
-  setKrwPerJpy: (rate: number) => void;
-  addExpense: (e: Omit<Expense, "id">) => void;
-  updateExpense: (id: string, e: Omit<Expense, "id">) => void;
-  deleteExpense: (id: string) => void;
-  restoreExpense: (e: Expense, index: number) => void;
-  addPhoto: (p: Omit<Photo, "id" | "createdAt">) => void;
-  deletePhoto: (id: string) => void;
+  setBudget: (b: Budget) => Promise<boolean>;
+  setKrwPerJpy: (rate: number) => Promise<boolean>;
+  addExpense: (e: Omit<Expense, "id">) => Promise<boolean>;
+  updateExpense: (id: string, e: Omit<Expense, "id">) => Promise<boolean>;
+  deleteExpense: (id: string) => Promise<boolean>;
+  restoreExpense: (e: Expense, index: number, photoIds: string[]) => Promise<boolean>;
+  addPhoto: (p: Omit<Photo, "id" | "createdAt">) => Promise<boolean>;
+  deletePhoto: (id: string) => Promise<boolean>;
   toDisplay: (amount: number, from: Currency) => number;
   fmt: (amount: number, from: Currency) => string;
   budgetDisplay: number;
@@ -67,61 +55,141 @@ interface TripContextValue extends PersistedState {
 
 const TripContext = createContext<TripContextValue | null>(null);
 
-const uid = () => Math.random().toString(36).slice(2, 10);
+function TripLoading() {
+  return (
+    <div className="grid min-h-screen place-items-center">
+      <div className="flex flex-col items-center gap-3 text-muted-foreground">
+        <Bow className="h-10 w-16 animate-pulse text-bow" />
+        <p className="font-display text-sm font-semibold">Packing your trip…</p>
+      </div>
+    </div>
+  );
+}
 
 export function TripProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(loadState);
+  const [data, setData] = useState<TripData | null>(null);
+  const [storage, setStorage] = useState<StorageKind>("local");
+  const [displayCurrency, setDisplayCurrency] = useState<Currency>(readDisplayCurrency);
+  const dataRef = useRef<TripData | null>(null);
+  const repoRef = useRef<TripRepository>(localRepository);
+
+  const commit = useCallback((next: TripData) => {
+    dataRef.current = next;
+    setData(next);
+  }, []);
+
+  useEffect(() => {
+    async function init() {
+      if (databaseRepository) {
+        try {
+          const loaded = await databaseRepository.load();
+          repoRef.current = databaseRepository;
+          setStorage("database");
+          commit(loaded);
+          return;
+        } catch (err) {
+          toast.warning("Couldn't reach the database", {
+            description: `Showing this device's copy instead. ${err instanceof Error ? err.message : ""}`,
+          });
+        }
+      }
+      commit(await localRepository.load());
+    }
+    void init();
+  }, [commit]);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(DISPLAY_CURRENCY_KEY, displayCurrency);
     } catch {
-      // Storage full (large local photos): keep working in memory.
+      // Storage unavailable: the choice simply lasts for this visit.
     }
-  }, [state]);
+  }, [displayCurrency]);
 
-  const { displayCurrency, budget, krwPerJpy, expenses, photos } = state;
-
-  const toDisplay = useCallback(
-    (amount: number, from: Currency) => convertAmount(amount, from, displayCurrency, krwPerJpy),
-    [displayCurrency, krwPerJpy],
-  );
-  const fmt = useCallback(
-    (amount: number, from: Currency) => formatMoney(toDisplay(amount, from), displayCurrency),
-    [toDisplay, displayCurrency],
+  const run = useCallback(
+    async (change: (d: TripData) => TripData, persist: (repo: TripRepository, next: TripData) => Promise<void>) => {
+      const prev = dataRef.current;
+      if (!prev) return false;
+      const next = change(prev);
+      commit(next);
+      try {
+        await persist(repoRef.current, next);
+        return true;
+      } catch (err) {
+        commit(prev);
+        toast.error("Couldn't save that change", { description: err instanceof Error ? err.message : undefined });
+        return false;
+      }
+    },
+    [commit],
   );
 
   const value = useMemo<TripContextValue>(() => {
-    const budgetDisplay = toDisplay(budget.amount, budget.currency);
-    const spentDisplay = expenses.reduce((sum, e) => sum + toDisplay(e.amount, e.currency), 0);
+    const current = data ?? EMPTY;
+    const toDisplay = (amount: number, from: Currency) =>
+      convertAmount(amount, from, displayCurrency, current.krwPerJpy);
+    const fmt = (amount: number, from: Currency) => formatMoney(toDisplay(amount, from), displayCurrency);
+    const budgetDisplay = toDisplay(current.budget.amount, current.budget.currency);
+    const spentDisplay = current.expenses.reduce((sum, e) => sum + toDisplay(e.amount, e.currency), 0);
+
     return {
-      ...state,
-      setDisplayCurrency: (c) => setState((s) => ({ ...s, displayCurrency: c })),
-      setBudget: (b) => setState((s) => ({ ...s, budget: b })),
-      setKrwPerJpy: (rate) => setState((s) => ({ ...s, krwPerJpy: rate })),
-      addExpense: (e) => setState((s) => ({ ...s, expenses: [{ ...e, id: uid() }, ...s.expenses] })),
-      updateExpense: (id, e) =>
-        setState((s) => ({ ...s, expenses: s.expenses.map((x) => (x.id === id ? { ...e, id } : x)) })),
-      deleteExpense: (id) => setState((s) => ({ ...s, expenses: s.expenses.filter((x) => x.id !== id) })),
-      restoreExpense: (e, index) =>
-        setState((s) => {
-          const next = [...s.expenses];
-          next.splice(index, 0, e);
-          return { ...s, expenses: next };
-        }),
-      addPhoto: (p) =>
-        setState((s) => ({
-          ...s,
-          photos: [{ ...p, id: uid(), createdAt: new Date().toISOString().slice(0, 10) }, ...s.photos],
-        })),
-      deletePhoto: (id) => setState((s) => ({ ...s, photos: s.photos.filter((x) => x.id !== id) })),
+      ...current,
+      storage,
+      displayCurrency,
+      setDisplayCurrency,
+      setBudget: (budget) => run((d) => ({ ...d, budget }), (repo, next) => repo.saveSettings(next)),
+      setKrwPerJpy: (krwPerJpy) => run((d) => ({ ...d, krwPerJpy }), (repo, next) => repo.saveSettings(next)),
+      addExpense: (e) => {
+        const expense: Expense = { ...e, id: newId() };
+        return run((d) => ({ ...d, expenses: [expense, ...d.expenses] }), (repo) => repo.createExpense(expense));
+      },
+      updateExpense: (id, e) => {
+        const expense: Expense = { ...e, id };
+        return run(
+          (d) => ({ ...d, expenses: d.expenses.map((x) => (x.id === id ? expense : x)) }),
+          (repo) => repo.updateExpense(expense),
+        );
+      },
+      deleteExpense: (id) =>
+        run(
+          (d) => ({
+            ...d,
+            expenses: d.expenses.filter((x) => x.id !== id),
+            photos: d.photos.map((p) => (p.expenseId === id ? { ...p, expenseId: undefined } : p)),
+          }),
+          (repo) => repo.deleteExpense(id),
+        ),
+      restoreExpense: (expense, index, photoIds) =>
+        run(
+          (d) => {
+            const expenses = [...d.expenses];
+            expenses.splice(index, 0, expense);
+            return {
+              ...d,
+              expenses,
+              photos: d.photos.map((p) => (photoIds.includes(p.id) ? { ...p, expenseId: expense.id } : p)),
+            };
+          },
+          async (repo) => {
+            await repo.createExpense(expense);
+            if (photoIds.length) await repo.linkPhotos(photoIds, expense.id);
+          },
+        ),
+      addPhoto: (p) => {
+        const photo: Photo = { ...p, id: newId(), createdAt: new Date().toISOString().slice(0, 10) };
+        return run((d) => ({ ...d, photos: [photo, ...d.photos] }), (repo) => repo.createPhoto(photo));
+      },
+      deletePhoto: (id) =>
+        run((d) => ({ ...d, photos: d.photos.filter((p) => p.id !== id) }), (repo) => repo.deletePhoto(id)),
       toDisplay,
       fmt,
       budgetDisplay,
       spentDisplay,
       remainingDisplay: budgetDisplay - spentDisplay,
     };
-  }, [state, budget, expenses, toDisplay, fmt]);
+  }, [data, displayCurrency, storage, run]);
+
+  if (!data) return <TripLoading />;
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
 }

@@ -14,22 +14,20 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"DM Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque"', '"DM Sans"', "ui-sans-serif", "sans-serif"],
+        sans: ['"Nunito"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ['"Fredoka"', '"Nunito"', "ui-sans-serif", "sans-serif"],
       },
       boxShadow: {
         soft: "0 1px 2px hsl(var(--shadow) / 0.05), 0 4px 16px -4px hsl(var(--shadow) / 0.08)",
         lift: "0 2px 4px hsl(var(--shadow) / 0.06), 0 16px 40px -12px hsl(var(--shadow) / 0.2)",
       },
       colors: {
-        persimmon: {
-          DEFAULT: "hsl(var(--persimmon))",
-          foreground: "hsl(var(--persimmon-foreground))",
-          soft: "hsl(var(--persimmon-soft))",
-        },
-        jade: {
-          DEFAULT: "hsl(var(--jade))",
-          soft: "hsl(var(--jade-soft))",
+        bow: "hsl(var(--bow))",
+        sunny: "hsl(var(--sunny))",
+        blush: "hsl(var(--blush))",
+        mint: {
+          DEFAULT: "hsl(var(--mint))",
+          soft: "hsl(var(--mint-soft))",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -101,11 +99,16 @@ export default {
             height: "0",
           },
         },
+        float: {
+          "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
+          "50%": { transform: "translateY(-8px) rotate(6deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-up": "fade-up 0.5s ease-out both",
+        float: "float 4s ease-in-out infinite",
       },
     },
   },
