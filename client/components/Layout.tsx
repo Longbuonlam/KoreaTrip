@@ -18,7 +18,7 @@ function Logo() {
         <Bow className="h-5 w-7 text-bow" />
       </span>
       <span className="flex items-center gap-1 font-display text-xl font-semibold tracking-tight">
-        HelloBaoThi
+        Seoulmate
         <Heart className="h-3.5 w-3.5 fill-primary text-primary" />
       </span>
     </Link>
@@ -28,7 +28,9 @@ function Logo() {
 export default function Layout() {
   const { pathname } = useLocation();
   const { storage } = useTrip();
-  useEffect(() => window.scrollTo({ top: 0 }), [pathname]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -64,7 +66,7 @@ export default function Layout() {
       <footer className="border-t border-border bg-card/70">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <span className="flex items-center gap-2 font-display font-semibold text-foreground">
-            <Bow className="h-3.5 w-5 text-bow" /> HelloBaoThi
+            <Bow className="h-3.5 w-5 text-bow" /> Seoulmate
           </span>
           <span className="text-center">
             {storage === "database"

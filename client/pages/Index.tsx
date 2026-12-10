@@ -22,7 +22,7 @@ export default function Index() {
         <div className="relative overflow-hidden rounded-[2.5rem] bg-primary text-primary-foreground shadow-lift">
           <img src={HERO_IMG} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-luminosity" />
           <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/30" />
-          <Sparkles className="absolute right-8 top-8 h-9 w-9 animate-float text-sunny" aria-hidden />
+          <Sparkles className="absolute right-8 top-8 hidden h-9 w-9 animate-float text-sunny sm:block" aria-hidden />
           <Heart className="absolute right-[38%] top-10 h-5 w-5 animate-float fill-white/70 text-white/70" style={{ animationDelay: "1.2s" }} aria-hidden />
           <Bow className="absolute bottom-8 right-6 h-20 w-28 animate-float text-bow drop-shadow-lg sm:right-12" aria-hidden />
           <div className="relative px-6 pb-24 pt-10 sm:px-12 sm:pb-28 sm:pt-16 md:max-w-2xl">
@@ -45,11 +45,11 @@ export default function Index() {
         </div>
       </section>
 
-      <div className="mx-auto -mt-14 max-w-6xl px-4 sm:-mt-16 sm:px-6">
+      <div className="relative z-10 mx-auto -mt-14 max-w-6xl px-4 sm:-mt-16 sm:px-6">
         <SummaryCards />
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_20rem]">
+      <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <ExpenseList />
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <RateCard />
