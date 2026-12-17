@@ -38,6 +38,11 @@ alter table public.trip_settings enable row level security;
 alter table public.expenses enable row level security;
 alter table public.photos enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.trip_settings to anon, authenticated;
+grant select, insert, update, delete on public.expenses to anon, authenticated;
+grant select, insert, update, delete on public.photos to anon, authenticated;
+
 drop policy if exists "anon full access trip_settings" on public.trip_settings;
 create policy "anon full access trip_settings" on public.trip_settings
   for all to anon, authenticated using (true) with check (true);
