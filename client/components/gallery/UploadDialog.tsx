@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { isCloudinaryConfigured, uploadPhoto } from "@/lib/cloudinary";
+import { useCloudinaryConfigured, uploadPhoto } from "@/lib/cloudinary";
 import { useTrip } from "@/context/TripContext";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ const MAX_MB = 10;
 
 export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const { expenses, addPhoto, fmt } = useTrip();
+  const cloudinaryConfigured = useCloudinaryConfigured();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -88,7 +89,7 @@ export function UploadDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <DialogHeader>
           <DialogTitle className="text-2xl">Add a photo</DialogTitle>
           <DialogDescription>
-            {isCloudinaryConfigured ? "Your photo will be uploaded to Cloudinary." : "Demo mode: the photo is stored on this device only."}
+            {cloudinaryConfigured ? "Your photo will be uploaded to Cloudinary." : "Demo mode: the photo is stored on this device only."}
           </DialogDescription>
         </DialogHeader>
 

@@ -10,3 +10,17 @@
 export interface DemoResponse {
   message: string;
 }
+
+export interface CloudinaryStatusResponse {
+  configured: boolean;
+  mode: "signed" | "unsigned" | "unconfigured";
+  cloudName?: string;
+}
+
+export interface CloudinarySignatureResponse {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+}

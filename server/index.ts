@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import { handleCloudinarySignature, handleCloudinaryStatus } from "./routes/cloudinary";
 
 export function createServer() {
   const app = express();
@@ -18,6 +19,8 @@ export function createServer() {
   });
 
   app.get("/api/demo", handleDemo);
+  app.get("/api/cloudinary/status", handleCloudinaryStatus);
+  app.post("/api/cloudinary/signature", handleCloudinarySignature);
 
   return app;
 }
